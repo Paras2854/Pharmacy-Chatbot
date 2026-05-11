@@ -1,0 +1,164 @@
+
+<h2 class="sr-only">Pharmaceutical Dictionary question bank — 60 questions across 6 categories</h2>
+
+<style>
+.qb-header { padding: 0.5rem 0 1.25rem; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.25rem; }
+.qb-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.stat-pill { font-size: 12px; padding: 3px 10px; border-radius: 20px; }
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+.filter-btn { font-size: 12px; padding: 4px 12px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+.filter-btn.active { border-color: transparent; color: var(--color-text-primary); font-weight: 500; }
+.q-list { display: flex; flex-direction: column; gap: 8px; }
+.q-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 14px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; transition: border-color 0.15s; }
+.q-card:hover { border-color: var(--color-border-secondary); }
+.q-num { font-size: 11px; color: var(--color-text-tertiary); min-width: 22px; padding-top: 2px; }
+.q-text { font-size: 14px; color: var(--color-text-primary); line-height: 1.5; flex: 1; }
+.q-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; margin-top: 1px; }
+.send-btn { font-size: 12px; padding: 3px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-secondary); cursor: pointer; display: none; }
+.q-card:hover .send-btn { display: inline-block; }
+.section-label { font-size: 11px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin: 1rem 0 0.4rem; }
+</style>
+
+<div class="qb-header">
+  <div style="font-size:15px; font-weight:500; color:var(--color-text-primary)">Question bank — Pharmacy Dictionary</div>
+  <div class="qb-stats" id="stats"></div>
+</div>
+
+<div class="filter-row" id="filters"></div>
+<div class="q-list" id="qlist"></div>
+
+<script>
+const categories = [
+  { id: "all", label: "All questions", color: "#888780", bg: "#F1EFE8" },
+  { id: "definition", label: "Definitions", color: "#185FA5", bg: "#E6F1FB" },
+  { id: "comparison", label: "Compare & contrast", color: "#0F6E56", bg: "#E1F5EE" },
+  { id: "mechanism", label: "How it works", color: "#854F0B", bg: "#FAEEDA" },
+  { id: "application", label: "Real-world application", color: "#3B6D11", bg: "#EAF3DE" },
+  { id: "policy", label: "Policy & regulation", color: "#533AB7", bg: "#EEEDFE" },
+  { id: "clinical", label: "Clinical & patient care", color: "#993C1D", bg: "#FAECE7" },
+];
+
+const questions = [
+  { id:1, cat:"definition", text:"What is bioavailability and how is it measured?" },
+  { id:2, cat:"definition", text:"Define pharmacovigilance and explain its importance in drug safety." },
+  { id:3, cat:"definition", text:"What is an excipient and what role does it play in a pharmaceutical formulation?" },
+  { id:4, cat:"definition", text:"What does 'burden of disease' mean and how is it calculated?" },
+  { id:5, cat:"definition", text:"What is a surrogate endpoint in clinical trials?" },
+  { id:6, cat:"definition", text:"Define 'pharmaceutical equivalence' as per the dictionary." },
+  { id:7, cat:"definition", text:"What is a pharmacopoeia and what purpose does it serve?" },
+  { id:8, cat:"definition", text:"What is meant by 'medication reconciliation'?" },
+  { id:9, cat:"definition", text:"Define 'dispensing' in the context of pharmacy practice." },
+  { id:10, cat:"definition", text:"What is a polypill?" },
+  { id:11, cat:"definition", text:"What is meant by the term 'essential medicines'?" },
+  { id:12, cat:"definition", text:"Define 'sterile product' and why is sterility important?" },
+  { id:13, cat:"comparison", text:"What is the difference between bioavailability and bioequivalence?" },
+  { id:14, cat:"comparison", text:"How does efficacy differ from effectiveness in pharmaceutical terms?" },
+  { id:15, cat:"comparison", text:"What is the difference between a generic medicine and an original (originator) product?" },
+  { id:16, cat:"comparison", text:"How does therapeutic equivalence differ from pharmaceutical equivalence?" },
+  { id:17, cat:"comparison", text:"What is the difference between a clinical endpoint and a surrogate endpoint?" },
+  { id:18, cat:"comparison", text:"How do primary care, secondary care, and tertiary care differ?" },
+  { id:19, cat:"comparison", text:"What is the difference between a rebate and a discount in medicine pricing?" },
+  { id:20, cat:"comparison", text:"How does acute care differ from chronic care?" },
+  { id:21, cat:"comparison", text:"What is the difference between quality assurance and quality control?" },
+  { id:22, cat:"comparison", text:"How does a list price differ from a reimbursement price?" },
+  { id:23, cat:"mechanism", text:"How does a reference price system work in drug reimbursement?" },
+  { id:24, cat:"mechanism", text:"How does generic substitution work at the pharmacy level?" },
+  { id:25, cat:"mechanism", text:"How is the burden of disease measured using DALYs?" },
+  { id:26, cat:"mechanism", text:"How does extemporaneous dispensing work and when is it used?" },
+  { id:27, cat:"mechanism", text:"How does a cost-benefit analysis apply to pharmaceutical interventions?" },
+  { id:28, cat:"mechanism", text:"How does compounding differ from standard dispensing?" },
+  { id:29, cat:"mechanism", text:"How does medication persistence relate to patient outcomes?" },
+  { id:30, cat:"mechanism", text:"How does a price cap work as a cost-containment measure?" },
+  { id:31, cat:"mechanism", text:"How does the marketing authorisation process work for medicines?" },
+  { id:32, cat:"mechanism", text:"How does an outcomes guarantee agreement between a payer and manufacturer work?" },
+  { id:33, cat:"application", text:"In what clinical situations would palliative care be the appropriate setting?" },
+  { id:34, cat:"application", text:"Give an example of when a surrogate endpoint might be used in a drug trial." },
+  { id:35, cat:"application", text:"How would a pharmacist apply the concept of medication reconciliation during a hospital discharge?" },
+  { id:36, cat:"application", text:"In what scenario would extemporaneous dispensing be required?" },
+  { id:37, cat:"application", text:"How might a health technology assessment influence a reimbursement decision?" },
+  { id:38, cat:"application", text:"What is an example of a sentinel event in hospital pharmacy?" },
+  { id:39, cat:"application", text:"How does distance selling of medicines work and what are its risks?" },
+  { id:40, cat:"application", text:"When would a physician prescribe an injectable medicine over an oral form?" },
+  { id:41, cat:"application", text:"How is the concept of affordability applied to access of essential medicines?" },
+  { id:42, cat:"application", text:"How does a wise list help in rational prescribing at hospital level?" },
+  { id:43, cat:"policy", text:"What is the Transparency Directive and why does it matter for medicine pricing?" },
+  { id:44, cat:"policy", text:"What are the four types of eligibility schemes for drug reimbursement?" },
+  { id:45, cat:"policy", text:"What is differential pricing and what is its goal in global medicine access?" },
+  { id:46, cat:"policy", text:"What is a negative list in pharmaceutical policy?" },
+  { id:47, cat:"policy", text:"How does parallel trade affect medicine prices across countries?" },
+  { id:48, cat:"policy", text:"What is the purpose of a reimbursement list?" },
+  { id:49, cat:"policy", text:"What pricing policies exist to control medicine expenditure?" },
+  { id:50, cat:"policy", text:"What is a pharmacy tax and how does it work?" },
+  { id:51, cat:"policy", text:"How does joint procurement help reduce medicine costs?" },
+  { id:52, cat:"policy", text:"What is lifecycle management in the context of pharmaceutical products?" },
+  { id:53, cat:"clinical", text:"What is the role of a hospital pharmacist in patient care?" },
+  { id:54, cat:"clinical", text:"How does a medication error occur and how can it be prevented?" },
+  { id:55, cat:"clinical", text:"What is the significance of a patient registry in disease management?" },
+  { id:56, cat:"clinical", text:"How does pharmacological class influence prescribing decisions?" },
+  { id:57, cat:"clinical", text:"What is haemovigilance and why is it critical in transfusion medicine?" },
+  { id:58, cat:"clinical", text:"What special considerations apply when prescribing medicines for vulnerable groups?" },
+  { id:59, cat:"clinical", text:"What is the purpose of prescription monitoring in clinical practice?" },
+  { id:60, cat:"clinical", text:"How does adherence affect treatment outcomes in chronic disease management?" },
+];
+
+let activeFilter = "all";
+
+function getCatMeta(id) {
+  return categories.find(c => c.id === id) || categories[0];
+}
+
+function renderStats() {
+  const statsEl = document.getElementById("stats");
+  const total = questions.length;
+  const counts = {};
+  categories.slice(1).forEach(c => { counts[c.id] = questions.filter(q => q.cat === c.id).length; });
+  statsEl.innerHTML = `<span class="stat-pill" style="background:${getCatMeta('all').bg};color:${getCatMeta('all').color}">${total} questions</span>` +
+    categories.slice(1).map(c => `<span class="stat-pill" style="background:${c.bg};color:${c.color}">${counts[c.id]} ${c.label.toLowerCase()}</span>`).join('');
+}
+
+function renderFilters() {
+  const el = document.getElementById("filters");
+  el.innerHTML = categories.map(c => {
+    const isActive = c.id === activeFilter;
+    return `<button class="filter-btn${isActive?' active':''}" onclick="setFilter('${c.id}')" 
+      style="${isActive ? `background:${c.bg};color:${c.color};border-color:transparent;` : ''}">${c.label}</button>`;
+  }).join('');
+}
+
+function renderList() {
+  const el = document.getElementById("qlist");
+  const filtered = activeFilter === "all" ? questions : questions.filter(q => q.cat === activeFilter);
+  
+  if (activeFilter === "all") {
+    let html = "";
+    categories.slice(1).forEach(cat => {
+      const qs = filtered.filter(q => q.cat === cat.id);
+      html += `<div class="section-label">${cat.label}</div>`;
+      qs.forEach(q => { html += renderCard(q); });
+    });
+    el.innerHTML = html;
+  } else {
+    el.innerHTML = filtered.map(renderCard).join('');
+  }
+}
+
+function renderCard(q) {
+  const cat = getCatMeta(q.cat);
+  return `<div class="q-card">
+    <span class="q-num">${q.id}.</span>
+    <span class="q-text">${q.text}</span>
+    <span class="q-badge" style="background:${cat.bg};color:${cat.color}">${cat.label}</span>
+    <button class="send-btn" onclick="event.stopPropagation();sendPrompt('${q.text.replace(/'/g,"\\'")}')">Ask ↗</button>
+  </div>`;
+}
+
+function setFilter(id) {
+  activeFilter = id;
+  renderFilters();
+  renderList();
+}
+
+renderStats();
+renderFilters();
+renderList();
+</script>
